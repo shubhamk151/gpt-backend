@@ -4,7 +4,6 @@ import cors from "cors";
 import mongoose from "mongoose";
 import chatRouter from "./routes/chat.js";
 import userRouter from "./routes/user.js";
-import getOpenAIAPIResponse from "./utils/openai.js";
 const app = express();
 const PORT = process.env.PORT || 8080;
 
@@ -16,8 +15,6 @@ app.use("/user", userRouter);
 
 app.get("/", async (req, res) => {
   res.send("API is running...");
-  // const result = await getOpenAIAPIResponse("hello");
-  // console.log(result);
 });
 
 app.listen(PORT, () => {
@@ -33,25 +30,3 @@ const connectDB = async () => {
     console.error("MongoDB connection failed:", error);
   }
 };
-
-// app.post("/test", async (req, res) => {
-//   const options = {
-//     method: "POST",
-//     headers: {
-//       "Content-Type": "application/json",
-//       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
-//     },
-//     body: JSON.stringify({
-//       model: "deepseek/deepseek-r1-0528:free",
-//       messages: [{ role: "user", content: req.body.message }],
-//     }),
-//   };
-//   try {
-//     const response = await fetch("https://openrouter.ai/api/v1/chat/completions", options);
-//     const data = await response.json();
-//     res.send(data);
-//     console.log(data.choices[0].message.content);
-//   } catch (err) {
-//     console.error("Error:", err);
-//   }
-// });

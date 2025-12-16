@@ -6,7 +6,10 @@ import { auth } from "../middleware/auth.js";
 
 router.get("/thread/:threadId", auth, async (req, res) => {
   try {
-    const thread = await Thread.findOne({ threadId: req.params.threadId });
+    const thread = await Thread.findOne({
+      threadId: req.params.threadId,
+      userId: req.user.id,
+    });
     if (!thread) {
       return res.status(404).json({ error: "Thread not found" });
     }
@@ -21,6 +24,7 @@ router.delete("/thread/:threadId", auth, async (req, res) => {
   try {
     const deletedThread = await Thread.findOneAndDelete({
       threadId: req.params.threadId,
+      userId: req.user.id,
     });
     if (!deletedThread) {
       return res.status(404).json({ error: "Thread not found" });
@@ -32,39 +36,39 @@ router.delete("/thread/:threadId", auth, async (req, res) => {
   }
 });
 
-// router.post("/chat", async (req, res) => {
-//   const { threadId, message } = req.body;
+router.post("/chat", auth, async (req, res) => {
+  const { threadId, message } = req.body;
 
-//   if (!threadId || !message) {
-//     res.status(400).json({ error: "missing required fields" });
-//   }
+  if (!threadId || !message) {
+    res.status(400).json({ error: "missing required fields" });
+  }
 
-//   try {
-//     let thread = await Thread.findOne({ threadId });
+  try {
+    let thread = await Thread.findOne({ threadId, userId: req.user.id });
 
-//     if (!thread) {
-//       //create a new thread in Db
-//       thread = new Thread({
-//         threadId,
-//         title: message,
-//         messages: [{ role: "user", content: message }],
-//       });
-//     } else {
-//       thread.messages.push({ role: "user", content: message });
-//     }
+    if (!thread) {
+      thread = new Thread({
+        threadId,
+        title: message,
+        userId: req.user.id,
+        messages: [{ role: "user", content: message }],
+      });
+    } else {
+      thread.messages.push({ role: "user", content: message });
+    }
 
-//     const assistantReply = await getOpenAIAPIResponse(message);
+    const assistantReply = await getOpenAIAPIResponse(message);
 
-//     thread.messages.push({ role: "assistant", content: assistantReply });
-//     thread.updatedAt = new Date();
+    thread.messages.push({ role: "assistant", content: assistantReply });
+    thread.updatedAt = new Date();
 
-//     await thread.save();
-//     res.json({ reply: assistantReply });
-//   } catch (err) {
-//     console.log(err);
-//     res.status(500).json({ error: "something went wrong" });
-//   }
-// });
+    await thread.save();
+    res.json({ reply: assistantReply });
+  } catch (err) {
+    console.log(err);
+    res.status(500).json({ error: "something went wrong" });
+  }
+});
 
 //get all threads
 router.get("/thread", auth, async (req, res) => {
