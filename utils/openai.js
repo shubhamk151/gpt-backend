@@ -13,7 +13,6 @@ const getOpenAIAPIResponse = async (message) => {
     }),
   };
   try {
-    console.log(process.env.OPENAI_API_KEY);
     const response = await fetch(
       "https://openrouter.ai/api/v1/chat/completions",
       options

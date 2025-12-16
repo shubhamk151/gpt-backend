@@ -83,7 +83,7 @@ router.get("/thread", auth, async (req, res) => {
 router.post("/chat", auth, async (req, res) => {
   const { threadId, message } = req.body;
 
-  if (!threadId || !message) {
+  if ( !message) {
     return res.status(400).json({ error: "missing required fields" });
   }
 
@@ -101,7 +101,6 @@ router.post("/chat", auth, async (req, res) => {
       thread.messages.push({ role: "user", content: message });
     }
 
-    console.log("Fetching AI response for message:", message);
     const assistantReply = await getOpenAIAPIResponse(message);
 
     thread.messages.push({ role: "assistant", content: assistantReply });
