@@ -4,7 +4,7 @@ import cors from "cors";
 import mongoose from "mongoose";
 import chatRouter from "./routes/chat.js";
 import userRouter from "./routes/user.js";
-import path from "path";
+import getOpenAIAPIResponse from "./utils/openai.js";
 const app = express();
 const PORT = process.env.PORT || 8080;
 
@@ -14,8 +14,10 @@ app.use(express.urlencoded({ extended: true }));
 app.use("/api", chatRouter);
 app.use("/user", userRouter);
 
-app.get("/", (req, res) => {
-  res.send("API is running....");
+app.get("/", async (req, res) => {
+  res.send("API is running...");
+  // const result = await getOpenAIAPIResponse("hello");
+  // console.log(result);
 });
 
 app.listen(PORT, () => {
@@ -25,10 +27,7 @@ app.listen(PORT, () => {
 
 const connectDB = async () => {
   try {
-    await mongoose.connect(process.env.MONGODB_URI, {
-      useNewUrlParser: true,
-      useUnifiedTopology: true,
-    });
+    await mongoose.connect(process.env.MONGODB_URI);
     console.log("MongoDB connected successfully");
   } catch (error) {
     console.error("MongoDB connection failed:", error);

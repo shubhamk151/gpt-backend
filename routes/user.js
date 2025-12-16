@@ -18,12 +18,12 @@ router.post("/signup", async (req, res) => {
     const salt = await bcrypt.genSalt(10);
     const hashedPassword = await bcrypt.hash(password, salt);
 
-    const newUser = {
+    const newUser = new User({
       username,
       email,
       password: hashedPassword,
-    };
-    const result = await User.insertOne(newUser);
+    });
+    const result = await newUser.save();
 
     const token = jwt.sign({ id: result._id }, process.env.JWT_SECRET_KEY, {
       expiresIn: "1h",
