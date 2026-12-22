@@ -8,7 +8,7 @@ const getOpenAIAPIResponse = async (message) => {
       Authorization: `Bearer ${process.env.OPENAI_API_KEY}`,
     },
     body: JSON.stringify({
-      model: "openai/gpt-3.5-turbo",
+      model: process.env.OPENAI_MODEL || "openai/gpt-4o-mini",
       messages: [{ role: "user", content: message }],
     }),
   };

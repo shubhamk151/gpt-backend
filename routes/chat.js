@@ -1,5 +1,6 @@
 import express from "express";
 const router = express.Router();
+import { randomUUID } from "node:crypto";
 import Thread from "../models/Thread.js";
 import getOpenAIAPIResponse from "../utils/openai.js";
 import { auth } from "../middleware/auth.js";
@@ -37,11 +38,16 @@ router.delete("/thread/:threadId", auth, async (req, res) => {
 });
 
 router.post("/chat", auth, async (req, res) => {
-  const { threadId, message } = req.body;
+  let { threadId } = req.body;
+  const { message } = req.body;
 
-  if (!threadId || !message) {
-    res.status(400).json({ error: "missing required fields" });
+  if (typeof message !== "string" || !message.trim()) {
+    return res.status(400).json({ error: "missing required fields" });
   }
+
+  threadId = typeof threadId === "string" && threadId.trim()
+    ? threadId.trim()
+    : randomUUID();
 
   try {
     let thread = await Thread.findOne({ threadId, userId: req.user.id });
@@ -63,10 +69,10 @@ router.post("/chat", auth, async (req, res) => {
     thread.updatedAt = new Date();
 
     await thread.save();
-    res.json({ reply: assistantReply });
+    res.json({ reply: assistantReply, threadId });
   } catch (err) {
-    console.log(err);
-    res.status(500).json({ error: "something went wrong" });
+    console.error("Error in /chat route:", err.message);
+    res.status(500).json({ error: err.message || "something went wrong" });
   }
 });
 
@@ -80,41 +86,6 @@ router.get("/thread", auth, async (req, res) => {
   } catch (error) {
     console.log(error);
     res.status(500).json({ error: "failed to retrieve threads" });
-  }
-});
-
-//add new thread
-router.post("/chat", auth, async (req, res) => {
-  const { threadId, message } = req.body;
-
-  if (threadId || !message) {
-    return res.status(400).json({ error: "missing required fields" });
-  }
-
-  try {
-    let thread = await Thread.findOne({ threadId, userId: req.user.id });
-
-    if (!thread) {
-      thread = new Thread({
-        threadId,
-        title: message,
-        userId: req.user.id,
-        messages: [{ role: "user", content: message }],
-      });
-    } else {
-      thread.messages.push({ role: "user", content: message });
-    }
-
-    const assistantReply = await getOpenAIAPIResponse(message);
-
-    thread.messages.push({ role: "assistant", content: assistantReply });
-    thread.updatedAt = new Date();
-
-    await thread.save();
-    res.json({ reply: assistantReply });
-  } catch (err) {
-    console.error("Error in /chat route:", err.message);
-    res.status(500).json({ error: err.message || "something went wrong" });
   }
 });
 

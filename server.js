@@ -7,6 +7,9 @@ import userRouter from "./routes/user.js";
 const app = express();
 const PORT = process.env.PORT || 8080;
 
+import dns from "node:dns";
+dns.setServers(["8.8.8.8", "1.1.1.1"]);
+
 app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
